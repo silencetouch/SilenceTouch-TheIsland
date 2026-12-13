@@ -1,13 +1,13 @@
 // Layout714.hpp — 面板元件座標（不依賴 VCV Rack）。
 // 模組介面與 tests/verify_panel.py 的面板檢查共用同一份座標，檢查的就是實際使用的版面。
-// 單位：像素（Rack 面板 1 HP = 15 px，高度 380 px）。面板 50 HP = 750 px。
+// 單位：像素（Rack 面板 1 HP = 15 px，高度 380 px）。面板 52 HP = 780 px。
 #pragma once
 #include <string>
 #include <vector>
 
 namespace st { namespace layout {
 
-constexpr float PANEL_W = 750.f;
+constexpr float PANEL_W = 780.f;
 constexpr float PANEL_H = 380.f;
 constexpr int MAX_TRACKS = 12;       // 輸入軌數（每軌為立體聲 L/R）；要擴充到 16 時加大此值並重排面板
 
@@ -19,17 +19,18 @@ constexpr float ROW_DY = 27.f;       // 每軌的列距
 constexpr float COL_NUM = 11.f, COL_LED = 22.f;                       // 軌道編號與該軌的電平 LED
 constexpr float COL_AUDIO = 40.f, COL_AUDIOR = 66.f;                  // 每軌 L / R 兩個音訊輸入並排
 constexpr float COL_LVL = 93.f;                                       // 音量：緊貼在 L / R 輸入右邊
-constexpr float COL_PX = 118.f, COL_XCV = 143.f;
-constexpr float COL_PY = 168.f, COL_YCV = 193.f;
-constexpr float COL_PZ = 218.f, COL_ZCV = 243.f;
-constexpr float COL_WIDTH = 268.f, COL_LFE = 293.f;
-constexpr float COL_ORBBTN = 315.f, COL_SPLIT = 334.f;                                         // 繞場按鈕、SPLIT（L / R 分開繞）
-constexpr float COL_ORBDIA = 355.f, COL_ORBSPD = 380.f, COL_ORBCV = 406.f;                     // 繞場：直徑、速度、LFO 輸入
-constexpr float COL_MUTE = 433.f, COL_SOLO = 452.f;                                              // 靜音、獨奏小按鈕
-constexpr float ROWS_RIGHT = 470.f;  // 軌道區右緣
+constexpr float COL_LVLCV = 118.f;                                    // 音量 CV 輸入（2.2 版新增）
+constexpr float COL_PX = 143.f, COL_XCV = 168.f;
+constexpr float COL_PY = 193.f, COL_YCV = 218.f;
+constexpr float COL_PZ = 243.f, COL_ZCV = 268.f;
+constexpr float COL_WIDTH = 293.f, COL_LFE = 318.f;
+constexpr float COL_ORBBTN = 340.f, COL_SPLIT = 359.f;                                         // 繞場按鈕、SPLIT（L / R 分開繞）
+constexpr float COL_ORBDIA = 380.f, COL_ORBSPD = 405.f, COL_ORBCV = 431.f;                     // 繞場：直徑、速度、LFO 輸入
+constexpr float COL_MUTE = 458.f, COL_SOLO = 477.f;                                              // 靜音、獨奏小按鈕
+constexpr float ROWS_RIGHT = 495.f;  // 軌道區右緣
 
 // 右側立方體顯示區（中心與大小）
-constexpr float RIGHT_CX = 610.f;   // 右側區中心
+constexpr float RIGHT_CX = 638.f;   // 右側區中心
 constexpr float CUBE_CX = RIGHT_CX, CUBE_CY = 121.f, CUBE_W = 244.f, CUBE_H = 170.f;
 
 // 元件半徑（像素，偏保守）
@@ -54,7 +55,8 @@ enum Role {
 	R_MUTE, R_SOLO,
 	R_ORBSPD,
 	R_TESTAUTO,
-	R_SPLIT
+	R_SPLIT,
+	R_LVLCV             // 2.2 新增：每軌音量 CV 輸入（加在最後，前面各值編號不變）
 };
 
 struct Item {
@@ -91,10 +93,11 @@ inline std::vector<Item> build() {
 	std::vector<Item> v;
 
 	// ---- 欄位標題 ----
-	v.push_back(label(235.f, 12.f, "12 STEREO INPUTS", 10.f));
+	v.push_back(label(247.5f, 12.f, "12 STEREO INPUTS", 10.f));
 	v.push_back(label(COL_AUDIO, 26.f, "L", 7.f, LABEL_BAND));
 	v.push_back(label(COL_AUDIOR, 26.f, "R", 7.f, LABEL_BAND));
 	v.push_back(label(COL_LVL, 26.f, "LVL", 7.f, LABEL_BAND));
+	v.push_back(label(COL_LVLCV, 26.f, "CV", 7.f, LABEL_BAND));
 	v.push_back(label(COL_PX, 26.f, "X", 7.f, LABEL_BAND));
 	v.push_back(label(COL_XCV, 26.f, "CV", 7.f, LABEL_BAND));
 	v.push_back(label(COL_PY, 26.f, "Y", 7.f, LABEL_BAND));
@@ -119,6 +122,7 @@ inline std::vector<Item> build() {
 		v.push_back(comp(K_INPUT, R_AUDIO, t, COL_AUDIO, y));
 		v.push_back(comp(K_INPUT, R_AUDIOR, t, COL_AUDIOR, y));
 		v.push_back(comp(K_KNOB, R_LVL, t, COL_LVL, y));
+		v.push_back(comp(K_INPUT, R_LVLCV, t, COL_LVLCV, y));
 		v.push_back(comp(K_KNOB, R_PX, t, COL_PX, y));
 		v.push_back(comp(K_INPUT, R_XCV, t, COL_XCV, y));
 		v.push_back(comp(K_KNOB, R_PY, t, COL_PY, y));

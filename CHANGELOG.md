@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+- New: per-track **level CV** input (CV jack right of each LVL knob). 0 to 10 V = 0 to 100 %, multiplied with the LVL knob. Unpatched = knob only, so existing patches sound the same.
+- Panel is now 52 HP (was 50 HP); the track columns right of LVL moved 25 px to the right. Saved patches keep all existing ports and knobs.
+
 ## 2.1.2
 - Added a donation link (PayPal).
 

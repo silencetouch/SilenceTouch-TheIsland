@@ -23,6 +23,7 @@ R_ORBBTN, R_ORBDIA, R_ORBCV, R_ORBTIME = 23, 24, 25, 26
 R_MUTE, R_SOLO = 27, 28
 R_ORBSPD = 29
 R_SPLIT = 31
+R_LVLCV = 32
 
 def run_dump(name):
     tmp = tempfile.mkdtemp()
@@ -63,8 +64,8 @@ def write_svg():
         y = P["row0"] + P["row_dy"] * t - P["row_dy"] / 2
         if t % 2 == 0:
             rows.append(f'  <rect x="2.75" y="{y:g}" width="{RR-3.5:g}" height="{P["row_dy"]:g}" fill="{hx("ROW_STRIPE")}"/>')
-    # 群組分隔線：數字|L R|LVL|X 群組|Y 群組|Z 群組|WIDTH LFE|繞場（ORB SP DIA SPD LFO）|M S
-    seps = [27.5, 79.5, 105.5, 155.5, 205.5, 255.5, 305.0, 421.5]
+    # 群組分隔線：數字|L R|LVL + LVL CV|X 群組|Y 群組|Z 群組|WIDTH LFE|繞場（ORB SP DIA SPD LFO）|M S
+    seps = [27.5, 79.5, 130.5, 180.5, 230.5, 280.5, 330.0, 446.5]
     poly = [it for it in items if it["kind"] == K_OUTPUT and it["role"] == 17][0]
     OB = P["outblock"]
     svg = f'''<?xml version="1.0" encoding="UTF-8"?>
@@ -177,6 +178,7 @@ expect = [
     ("orbit diameter knobs", count(K_KNOB, R_ORBDIA), N),
     ("orbit speed knobs", count(K_KNOB, R_ORBSPD), N),
     ("orbit LFO inputs", count(K_INPUT, R_ORBCV), N),
+    ("level CV inputs", count(K_INPUT, R_LVLCV), N),
     ("orbit time knob", count(K_KNOB, R_ORBTIME), 1),
     ("mute buttons", count(K_BUTTON, R_MUTE), N),
     ("solo buttons", count(K_BUTTON, R_SOLO), N),

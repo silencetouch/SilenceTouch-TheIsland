@@ -12,7 +12,7 @@ immersive performance from VCV Rack and works with any multi-channel audio inter
 
 ## Modules
 
-### The Island (50 HP)
+### The Island (52 HP)
 - **12 stereo tracks.** Each track has L/R inputs, level, X / Y / Z position knobs with CV inputs, stereo **WIDTH**,
   and an **LFE** send (120 Hz low-pass). Patching only one input treats the track as mono.
 - **Cube display.** Every source is drawn at its real position (including CV, orbit and rotation): stereo tracks as a

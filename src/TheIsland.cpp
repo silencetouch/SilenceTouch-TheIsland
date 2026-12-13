@@ -37,7 +37,8 @@ struct Atmos714 : Module {
 	enum InputId {
 		TRACK_INPUTS_START,
 		ROTATE_CV_INPUT = TRACK_INPUTS_START + NUM_TRACKS * INPUTS_PER_TRACK,
-		INPUTS_LEN
+		LVL_CV_INPUTS_START,   // 每軌音量 CV（2.2 新增，加在最後，舊 patch 的輸入編號不變）
+		INPUTS_LEN = LVL_CV_INPUTS_START + NUM_TRACKS
 	};
 	enum OutputId {
 		POLY_OUTPUT,
@@ -63,6 +64,7 @@ struct Atmos714 : Module {
 	static int iY(int t) { return TRACK_INPUTS_START + t * INPUTS_PER_TRACK + 3; }
 	static int iZ(int t) { return TRACK_INPUTS_START + t * INPUTS_PER_TRACK + 4; }
 	static int iOrb(int t) { return TRACK_INPUTS_START + t * INPUTS_PER_TRACK + 5; }
+	static int iLvlCv(int t) { return LVL_CV_INPUTS_START + t; }
 
 	// 每軌最多 2 個聲源（立體聲的 L 與 R；單聲道時只用第 0 個）
 	float gainTarget[NUM_TRACKS][2][st::NCH] = {};
@@ -160,6 +162,7 @@ struct Atmos714 : Module {
 			configInput(iX(t), n + "X CV");
 			configInput(iY(t), n + "Y CV");
 			configInput(iZ(t), n + "Z CV");
+			configInput(iLvlCv(t), n + "level CV (0 to 10 V = 0 to 100%, multiplies the LVL knob; unpatched = knob only)");
 			configInput(iOrb(t), n + "orbit LFO (used only while ORB is on; ±5 V = ±180°, a saw LFO = continuous circling)");
 		}
 		configParam(ROTATE_PARAM, -180.f, 180.f, 0.f, "Rotate all sources", "°");
@@ -454,6 +457,8 @@ struct Atmos714 : Module {
 				}
 				msGain[t] += ((audible ? 1.f : 0.f) - msGain[t]) * msCoef;
 				float lvl = params[pLvl(t)].getValue();
+				if (inputs[iLvlCv(t)].isConnected())
+					lvl *= clamp(safeV(inputs[iLvlCv(t)].getVoltage()) * 0.1f, 0.f, 1.f);   // 0～10 V = 0～100%，乘上 LVL 旋鈕
 				float sig[2] = {0.f, 0.f};
 				float lfeMono = 0.f;
 				if (hasL && hasR) {
@@ -1244,6 +1249,7 @@ struct Atmos714Widget : ModuleWidget {
 					switch (it.role) {
 						case R_AUDIO: id = Atmos714::iAudioL(it.index); break;
 							case R_AUDIOR: id = Atmos714::iAudioR(it.index); break;
+						case R_LVLCV: id = Atmos714::iLvlCv(it.index); break;
 						case R_XCV: id = Atmos714::iX(it.index); break;
 						case R_YCV: id = Atmos714::iY(it.index); break;
 						case R_ZCV: id = Atmos714::iZ(it.index); break;
